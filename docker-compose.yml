@@ -1,0 +1,21 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "localdevpass"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "localdevpass", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      REDIS_PASSWORD: localdevpass
+      BASE_URL: http://localhost:8000
+    depends_on:
+      redis:
+        condition: service_healthy

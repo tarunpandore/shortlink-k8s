@@ -1,0 +1,12 @@
+services:
+  web:
+    type: web
+    name: shortlink-k8s
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: USE_MEMORY_STORE
+        value: "true"
+      - key: APP_VERSION
+        value: "1.0.0"

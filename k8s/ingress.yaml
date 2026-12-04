@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shortlink-ingress
+  namespace: shortlink
+spec:
+  rules:
+    - host: shortlink.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shortlink-api
+                port:
+                  number: 80
