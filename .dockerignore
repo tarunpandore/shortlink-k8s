@@ -5,6 +5,7 @@ __pycache__
 .ruff_cache
 tests
 k8s
+frontend
 .github
 render.yaml
 docker-compose.yml

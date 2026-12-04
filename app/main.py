@@ -6,6 +6,7 @@ from typing import Optional
 
 import redis
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
@@ -40,6 +41,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="shortlink-k8s", version=APP_VERSION, lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
 
 
 class ShortenRequest(BaseModel):
