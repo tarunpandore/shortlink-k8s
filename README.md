@@ -54,3 +54,11 @@ kubectl get pods -n shortlink -o wide
 ## Free Cloud Demo (Render)
 
 Includes [`render.yaml`](render.yaml) (`plan: free`, `runtime: docker`, `healthCheckPath: /health`) using `USE_MEMORY_STORE=true` for a zero-cost live URL.
+
+## Verified Kubernetes Drills (3-Node `kind` Cluster, `v1.36.1`)
+
+- **Multi-node scheduling:** 2 `shortlink-api` replicas scheduled across `desktop-worker` and `desktop-worker2`, connected to `redis` (`ClusterIP` + `1Gi` `PVC`).
+- **Live API check (`port-forward`):** `GET /ready` returned `{"status":"ready","backend":"redis"}`, `POST /shorten` returned `u52eS0`, `GET /u52eS0` returned `307`, and `GET /stats/u52eS0` recorded `hits: 1`.
+- **Rolling update & rollback:** Updated `APP_VERSION=1.1.0` one pod at a time and rolled back cleanly with `kubectl rollout undo deployment/shortlink-api -n shortlink`.
+- **Deliberate `ImagePullBackOff` diagnosis:** Set image tag to `:does-not-exist`, observed `ErrImagePull` / `ImagePullBackOff` in `kubectl describe pod` events while existing replicas stayed `Running`, then recovered via `kubectl rollout undo`.
+
