@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD") or None
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
 
@@ -18,7 +18,7 @@ _memory_hits: dict[str, int] = {}
 
 
 def create_redis_client() -> Optional[redis.Redis]:
-    if os.getenv("USE_MEMORY_STORE", "false").lower() == "true":
+    if not REDIS_URL or os.getenv("USE_MEMORY_STORE", "false").lower() == "true":
         return None
     return redis.Redis.from_url(
         REDIS_URL,

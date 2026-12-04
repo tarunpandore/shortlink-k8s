@@ -53,7 +53,8 @@ kubectl get pods -n shortlink -o wide
 
 ## Free Cloud Demo (Render)
 
-Includes [`render.yaml`](render.yaml) (`plan: free`, `runtime: docker`, `healthCheckPath: /health`) using `USE_MEMORY_STORE=true` for a zero-cost live URL.
+- **Live URL:** `https://shortlink-k8s.onrender.com` (`GET /health`, `GET /ready`, `POST /shorten`)
+- Includes [`render.yaml`](render.yaml) (`plan: free`, `runtime: docker`, `healthCheckPath: /health`) and automatically falls back to in-memory storage when `REDIS_URL` is unset.
 
 ## Verified Kubernetes Drills (3-Node `kind` Cluster, `v1.36.1`)
 
