@@ -102,9 +102,7 @@ export default function Home() {
       setFormError("Enter a valid https:// URL.");
       return;
     }
-    const normalized = /^https?:\/\//i.test(trimmed)
-      ? trimmed
-      : `https://${trimmed}`;
+    const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 
     setSubmitting(true);
     try {
@@ -125,7 +123,9 @@ export default function Home() {
         target_url: data.target_url,
         hits: 0,
       };
-      setRecentLinks((prev) => [created, ...prev.filter((x) => x.code !== created.code)].slice(0, 6));
+      setRecentLinks((prev) =>
+        [created, ...prev.filter((x) => x.code !== created.code)].slice(0, 5)
+      );
       setLookupResult(created);
       setLookupCode(created.code);
       setUrlInput("");
@@ -177,96 +177,132 @@ export default function Home() {
   const isHealthy = probe.health === "ok" && probe.ready === "ready";
 
   return (
-    <main className="min-h-screen flex justify-center px-5 sm:px-8 py-14 sm:py-20">
-      <div className="w-full max-w-[780px] flex flex-col space-y-14">
-        {/* 01. Header & Live Probe Strip */}
-        <header className="enter flex flex-col space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#E2E4E9]/45">
-              {probe.service} · v{probe.version}
-            </span>
-
-            <button
-              type="button"
-              onClick={runProbes}
-              disabled={probe.checking}
-              className="inline-flex items-center gap-2 text-[11px] font-mono text-[#E2E4E9]/60 hover:text-[#E2E4E9] active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  probe.checking
-                    ? "bg-amber-400 animate-pulse"
-                    : isHealthy
-                      ? "bg-emerald-400"
-                      : "bg-[#C43042]"
-                }`}
-              />
-              <span>
-                /health: {probe.health} · /ready: {probe.ready} ({probe.backend})
-                {probe.latencyMs !== null ? ` · ${probe.latencyMs}ms` : ""}
-              </span>
-            </button>
-          </div>
-
-          <h1 className="text-[24px] sm:text-[28px] font-medium tracking-tight text-[#E2E4E9]">
-            Shorten a URL, inspect its route.
-          </h1>
-
-          <p className="text-[14px] sm:text-[15px] text-[#E2E4E9]/60 leading-[1.7] max-w-[62ch]">
-            Minimal client for{" "}
-            <a
-              href="https://github.com/tarunpandore/shortlink-k8s"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#E2E4E9] border-b border-[#3A080E] hover:border-[#C43042] transition-colors"
-            >
-              shortlink-k8s
-            </a>
-            , backed by FastAPI, Redis on Kubernetes, and Render.
-          </p>
-
-          {probe.error && (
-            <p className="text-[12px] font-mono text-[#C43042]">{probe.error}</p>
-          )}
-        </header>
-
-        {/* 02. Primary Action: POST /shorten */}
-        <section className="enter flex flex-col space-y-4">
-          <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#E2E4E9]/40">
-            POST /shorten
+    <div className="min-h-screen flex flex-col justify-between px-5 sm:px-8 lg:px-12 py-8 sm:py-10 max-w-[1040px] mx-auto">
+      {/* Top Bar */}
+      <header className="enter flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E4E2DC]">
+        <div className="flex items-center gap-3">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#1D4ED8]" />
+          <span className="font-semibold tracking-tight text-[16px] text-[#111318]">
+            shortlink
           </span>
+          <span className="text-[12px] font-mono text-[#5E6470]">v{probe.version}</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={runProbes}
+          disabled={probe.checking}
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E4E2DC] hover:border-[#1D4ED8]/50 text-[11px] font-mono text-[#5E6470] hover:text-[#111318] active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              probe.checking
+                ? "bg-amber-500 animate-pulse"
+                : isHealthy
+                  ? "bg-[#1D4ED8]"
+                  : "bg-red-600"
+            }`}
+          />
+          <span>
+            {probe.health}/{probe.ready} · {probe.backend}
+            {probe.latencyMs !== null ? ` · ${probe.latencyMs}ms` : ""}
+          </span>
+        </button>
+      </header>
+
+      {/* Main Two-Column Workbench */}
+      <main className="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Left: Shorten Form & Output */}
+        <section className="enter lg:col-span-7 flex flex-col space-y-8">
+          <div className="space-y-3">
+            <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#1D4ED8]">
+              URL Shortener · FastAPI + Redis
+            </span>
+            <h1 className="text-[32px] sm:text-[40px] font-semibold tracking-tight leading-[1.1] text-[#111318]">
+              Short links with live route inspection.
+            </h1>
+            <p className="text-[15px] text-[#5E6470] leading-[1.65] max-w-[48ch]">
+              Create a 6-character redirect link via <code className="font-mono text-[#111318]">POST /shorten</code> and verify hits in real time.
+            </p>
+          </div>
 
           <form
             onSubmit={handleShorten}
-            className="flex flex-col sm:flex-row gap-3 border-b border-[#E2E4E9]/15 pb-4 focus-within:border-[#E2E4E9]/45 transition-colors"
+            className="bg-white border border-[#E4E2DC] rounded-xl p-2 flex flex-col sm:flex-row gap-2 shadow-[0_1px_2px_rgba(17,19,24,0.04)] focus-within:border-[#1D4ED8] transition-colors"
           >
             <input
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="https://tarunpandore.runs-on.dev"
+              placeholder="https://example.com/docs/release-notes"
               aria-label="Destination URL"
-              className="flex-1 bg-transparent text-[15px] text-[#E2E4E9] placeholder:text-[#E2E4E9]/30 focus:outline-none font-mono"
+              className="flex-1 bg-transparent px-3 py-2.5 text-[14px] text-[#111318] placeholder:text-[#5E6470]/50 focus:outline-none font-mono"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-[12px] font-mono uppercase tracking-wider bg-[#E2E4E9] text-[#0B0B0D] hover:bg-white active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer self-start sm:self-auto"
+              className="px-5 py-2.5 rounded-lg text-[13px] font-medium bg-[#1D4ED8] text-white hover:bg-[#1E40AF] active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shrink-0"
             >
-              {submitting ? "Shortening..." : "Shorten →"}
+              {submitting ? "Creating..." : "Shorten URL"}
             </button>
           </form>
 
           {formError && (
-            <p className="text-[12px] font-mono text-[#C43042]">{formError}</p>
+            <p className="text-[12px] font-mono text-red-600">{formError}</p>
+          )}
+          {probe.error && (
+            <p className="text-[12px] font-mono text-amber-700">{probe.error}</p>
+          )}
+
+          {lookupResult && (
+            <div className="bg-white border border-[#E4E2DC] rounded-xl p-5 flex flex-col space-y-3 shadow-[0_1px_2px_rgba(17,19,24,0.04)]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#5E6470]">
+                  Active Route
+                </span>
+                <span className="text-[12px] font-mono px-2.5 py-0.5 rounded-full bg-[#1D4ED8]/10 text-[#1D4ED8] font-medium">
+                  {lookupResult.hits} {lookupResult.hits === 1 ? "hit" : "hits"}
+                </span>
+              </div>
+
+              <a
+                href={lookupResult.short_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[17px] font-mono font-medium text-[#1D4ED8] hover:underline break-all"
+              >
+                {lookupResult.short_url} ↗
+              </a>
+
+              <p className="text-[12px] font-mono text-[#5E6470] truncate">
+                → {lookupResult.target_url}
+              </p>
+
+              <div className="pt-2 flex items-center gap-4 text-[12px] font-mono">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(lookupResult.short_url, lookupResult.code)}
+                  className="px-3 py-1.5 rounded-md border border-[#E4E2DC] hover:border-[#1D4ED8] text-[#111318] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {copiedCode === lookupResult.code ? "Copied!" : "Copy link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fetchStats(lookupResult.code)}
+                  className="px-3 py-1.5 rounded-md border border-[#E4E2DC] hover:border-[#1D4ED8] text-[#5E6470] hover:text-[#111318] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  Refresh stats
+                </button>
+              </div>
+            </div>
           )}
         </section>
 
-        {/* 03. Redirect & Stats Inspector: GET /{code} & GET /stats/{code} */}
-        <section className="enter flex flex-col space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#E2E4E9]/40">
-              GET /stats/&#123;code&#125; &amp; GET /&#123;code&#125;
+        {/* Right: Code Inspector, Session Links & Endpoints */}
+        <aside className="enter lg:col-span-5 flex flex-col space-y-6">
+          <div className="bg-white border border-[#E4E2DC] rounded-xl p-5 flex flex-col space-y-4">
+            <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#5E6470]">
+              Inspect Code · GET /stats/&#123;code&#125;
             </span>
 
             <form
@@ -274,133 +310,110 @@ export default function Home() {
                 e.preventDefault();
                 fetchStats(lookupCode);
               }}
-              className="flex items-center gap-2"
+              className="flex gap-2"
             >
               <input
                 type="text"
                 value={lookupCode}
                 onChange={(e) => setLookupCode(e.target.value)}
-                placeholder="code (e.g. 1DSJbQ)"
+                placeholder="e.g. 1DSJbQ"
                 aria-label="Short code lookup"
-                className="w-36 bg-transparent border-b border-[#E2E4E9]/15 focus:border-[#E2E4E9]/45 text-[12px] font-mono text-[#E2E4E9] placeholder:text-[#E2E4E9]/30 py-1 focus:outline-none"
+                className="flex-1 bg-[#F8F7F4] border border-[#E4E2DC] focus:border-[#1D4ED8] rounded-lg px-3 py-2 text-[13px] font-mono text-[#111318] placeholder:text-[#5E6470]/50 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={lookupLoading}
-                className="text-[12px] font-mono text-[#E2E4E9]/70 hover:text-[#E2E4E9] active:scale-[0.98] transition-all cursor-pointer"
+                className="px-3.5 py-2 rounded-lg text-[12px] font-mono bg-[#111318] text-white hover:bg-[#1D4ED8] active:scale-[0.98] transition-all cursor-pointer"
               >
-                {lookupLoading ? "..." : "Inspect"}
+                {lookupLoading ? "..." : "Lookup"}
               </button>
             </form>
+
+            {lookupError && (
+              <p className="text-[12px] font-mono text-red-600">{lookupError}</p>
+            )}
           </div>
 
-          {lookupError && (
-            <p className="text-[12px] font-mono text-[#C43042]">{lookupError}</p>
-          )}
-
-          {lookupResult && (
-            <div className="border-t border-b border-[#E2E4E9]/10 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex flex-col space-y-1 min-w-0">
-                <div className="flex items-center gap-3">
-                  <a
-                    href={lookupResult.short_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[15px] font-mono text-[#E2E4E9] hover:text-white hover:-translate-y-0.5 transition-all truncate"
-                  >
-                    {lookupResult.short_url} ↗
-                  </a>
-                  <span className="text-[11px] font-mono text-[#E2E4E9]/45">
-                    {lookupResult.hits} {lookupResult.hits === 1 ? "hit" : "hits"}
-                  </span>
-                </div>
-                <span className="text-[12px] font-mono text-[#E2E4E9]/45 truncate">
-                  → {lookupResult.target_url}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4 shrink-0 text-[12px] font-mono">
-                <button
-                  type="button"
-                  onClick={() => handleCopy(lookupResult.short_url, lookupResult.code)}
-                  className="text-[#E2E4E9]/70 hover:text-[#E2E4E9] active:scale-[0.98] transition-all cursor-pointer"
-                >
-                  {copiedCode === lookupResult.code ? "Copied" : "Copy"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fetchStats(lookupResult.code)}
-                  className="text-[#E2E4E9]/70 hover:text-[#E2E4E9] active:scale-[0.98] transition-all cursor-pointer"
-                >
-                  Refresh hits
-                </button>
-              </div>
-            </div>
-          )}
-
           {recentLinks.length > 0 && (
-            <div className="flex flex-col space-y-2.5 pt-2">
-              <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#E2E4E9]/35">
+            <div className="bg-white border border-[#E4E2DC] rounded-xl p-5 flex flex-col space-y-3">
+              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#5E6470]">
                 Session Links
               </span>
-              {recentLinks.map((item) => (
-                <div
-                  key={item.code}
-                  className="flex items-center justify-between gap-4 py-1.5 text-[13px] font-mono hover:-translate-y-0.5 transition-transform"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <a
-                      href={item.short_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#E2E4E9] hover:text-white shrink-0"
-                    >
-                      /{item.code} ↗
-                    </a>
-                    <span className="text-[#E2E4E9]/40 truncate">{item.target_url}</span>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0 text-[12px] text-[#E2E4E9]/50">
-                    <span>{item.hits} hits</span>
+              <div className="divide-y divide-[#E4E2DC]">
+                {recentLinks.map((item) => (
+                  <div
+                    key={item.code}
+                    className="py-2.5 flex items-center justify-between gap-3 text-[12px] font-mono"
+                  >
+                    <div className="min-w-0">
+                      <a
+                        href={item.short_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#1D4ED8] hover:underline block"
+                      >
+                        /{item.code} ↗
+                      </a>
+                      <span className="text-[#5E6470] truncate block">
+                        {item.target_url}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => fetchStats(item.code)}
-                      className="hover:text-[#E2E4E9] cursor-pointer"
+                      className="shrink-0 text-[#5E6470] hover:text-[#111318] cursor-pointer"
                     >
-                      ↻
+                      {item.hits} ↻
                     </button>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
-        </section>
 
-        {/* 04. Footer: API & Links */}
-        <footer className="pt-4 border-t border-[#E2E4E9]/10 flex flex-wrap items-center justify-between gap-4 text-[12px] font-mono text-[#E2E4E9]/45">
-          <span>
-            API: {API_URL.replace(/^https?:\/\//, "")}
-            {probe.endpoints.length > 0 ? ` · ${probe.endpoints.length} routes` : ""}
-          </span>
-          <div className="flex items-center gap-5">
-            <a
-              href={`${API_URL}/docs`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#E2E4E9] transition-colors"
-            >
-              OpenAPI /docs ↗
-            </a>
-            <a
-              href="https://tarunpandore.runs-on.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#E2E4E9] transition-colors"
-            >
-              Portfolio ↗
-            </a>
+          <div className="bg-white border border-[#E4E2DC] rounded-xl p-5 flex flex-col space-y-2.5">
+            <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#5E6470]">
+              API Routes (GET /)
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {(probe.endpoints.length > 0
+                ? probe.endpoints
+                : ["GET /health", "GET /ready", "POST /shorten", "GET /{code}", "GET /stats/{code}"]
+              ).map((ep) => (
+                <span
+                  key={ep}
+                  className="text-[11px] font-mono px-2 py-1 rounded bg-[#F8F7F4] border border-[#E4E2DC] text-[#111318]"
+                >
+                  {ep}
+                </span>
+              ))}
+            </div>
           </div>
-        </footer>
-      </div>
-    </main>
+        </aside>
+      </main>
+
+      {/* Footer */}
+      <footer className="pt-6 border-t border-[#E4E2DC] flex flex-wrap items-center justify-between gap-4 text-[12px] font-mono text-[#5E6470]">
+        <span>Backend: {API_URL.replace(/^https?:\/\//, "")}</span>
+        <div className="flex items-center gap-5">
+          <a
+            href={`${API_URL}/docs`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#1D4ED8] transition-colors"
+          >
+            OpenAPI /docs ↗
+          </a>
+          <a
+            href="https://github.com/tarunpandore/shortlink-k8s"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#1D4ED8] transition-colors"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </footer>
+    </div>
   );
 }

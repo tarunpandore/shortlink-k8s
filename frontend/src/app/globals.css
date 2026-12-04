@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0B0B0D;
-  --fg: #E2E4E9;
-  --accent: #C43042;
+  --bg: #F8F7F4;
+  --surface: #FFFFFF;
+  --ink: #111318;
+  --muted: #5E6470;
+  --line: #E4E2DC;
+  --contrast: #1D4ED8;
 }
 
 body {
   background: var(--bg);
-  color: var(--fg);
+  color: var(--ink);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
@@ -24,5 +27,5 @@ body {
 }
 
 .enter {
-  animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: enter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
